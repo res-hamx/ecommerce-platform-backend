@@ -18,7 +18,7 @@ enum Role {
   ADMIN
 }
 
-enum Status{
+enum Status {
   PENDING
   PLACED
   CANCELLED
@@ -33,7 +33,7 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   cart      Cart?
-  orders Order[]
+  orders    Order[]
 }
 
 model Cart {
@@ -56,14 +56,15 @@ model CartItem {
 }
 
 model Product {
-  id          String     @id @default(uuid())
+  id          String      @id @default(uuid())
   categoryId  String
   name        String
   price       Decimal
   description String?
   cartItem    CartItem[]
-  category    Category   @relation(fields: [categoryId], references: [id])
+  category    Category    @relation(fields: [categoryId], references: [id])
   inventory   Inventory?
+  orderItems  OrderItem[]
 }
 
 model Inventory {
@@ -79,14 +80,25 @@ model Category {
   products Product[]
 }
 
-model Order{
-  id String @id @default(uuid())
-  status Status
+model Order {
+  id        String   @id @default(uuid())
+  status    Status
   createdAt DateTime @default(now())
-  userId string
+  userId    String
 
-  user User @relation(fields:[userId], references:[id])
+  user User @relation(fields: [userId], references: [id])
 
-  oderItems OrderItem[]
+  orderItems OrderItem[]
+}
 
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  unitPrice Decimal
+  quantity  Int     @default(1)
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@unique([orderId, productId])
 }
